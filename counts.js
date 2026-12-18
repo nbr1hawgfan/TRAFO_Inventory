@@ -6,7 +6,7 @@
   const { $, esc, num, plural, fmtDate, fmtStamp, api, busy, toast, fail, openModal, closeModal, confirmBox } = A;
   const CS = { which: "open", list: [], detail: null, bay: null, filter: "var", keepQty: false, selected: new Set(), cam: null };
 
-  const isLwh = () => A.S.role === "lwh";
+  const isLwh = () => A.S.role === "lwh" || A.S.role === "admin";   // admins act as LWH
   const STATUS = { requested: "Requested", in_progress: "Counting", review: "In review", closed: "Completed", cancelled: "Cancelled" };
   const RESULT = { pending: "Not counted", counted: "Counted", match: "Match", qty_diff: "Qty off", wrong_bay: "Wrong bay",
                    missing: "Missing", extra: "Not on list", unknown: "Unknown tag" };
@@ -59,7 +59,7 @@
       let body;
       if (c.status === "closed") {
         body = `<div><span class="acc">${pct(st.pallet_accuracy)}</span> <span class="muted">pallet accuracy</span></div>
-                <div class="cc-meta"><span>${plural(st.expected_pallets, "pallet")}</span><span>${plural(st.variances || 0, "variance")}</span>
+                <div class="cc-meta"><span>${plural(st.expected_pallets, A.unit())}</span><span>${plural(st.variances || 0, "variance")}</span>
                 <span>Closed ${fmtStamp(c.closed_at)}</span></div>`;
       } else if (c.status === "requested") {
         body = `<div class="cc-meta"><span>${esc(scopeText(c, 4))}</span></div>`;
@@ -67,7 +67,7 @@
         body = `<div class="cc-meta"><span>${esc(scopeText(c, 4))}</span></div>`;
       } else {
         body = `<div class="progress" title="${done}% counted"><span style="width:${done}%"></span></div>
-                <div class="cc-meta"><span>${num(st.counted_pallets)} of ${plural(st.expected_pallets, "pallet")} counted</span>
+                <div class="cc-meta"><span>${num(st.counted_pallets)} of ${plural(st.expected_pallets, A.unit())} counted</span>
                 <span>${num(st.bays_done)} of ${plural(st.bays_total, "bay")} finished</span>
                 ${c.status === "review" && isLwh() ? `<span><strong>${plural(st.unresolved || 0, "variance")} to resolve</strong></span>` : ""}</div>`;
       }
@@ -122,8 +122,8 @@
       const D = A.S.dash;
       opts = kind === "items"
         ? D.items.filter((i) => i.item_number.toUpperCase().startsWith(t) || (i.description || "").toUpperCase().includes(t))
-            .slice(0, 8).map((i) => ({ v: i.item_number, sub: plural(i.pallets, "pallet") + (i.description !== i.item_number ? " · " + i.description : "") }))
-        : D.bays.filter((b) => b.bay.toUpperCase().startsWith(t.replace("*", ""))).slice(0, 8).map((b) => ({ v: b.bay, sub: plural(b.pallets, "pallet") }));
+            .slice(0, 8).map((i) => ({ v: i.item_number, sub: plural(i.pallets, A.unit()) + (i.description !== i.item_number ? " · " + i.description : "") }))
+        : D.bays.filter((b) => b.bay.toUpperCase().startsWith(t.replace("*", ""))).slice(0, 8).map((b) => ({ v: b.bay, sub: plural(b.pallets, A.unit()) }));
       box.innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}" class="${i === on ? "on" : ""}"><span>${esc(o.v)} <span class="sub">${esc(o.sub)}</span></span></button>`).join("");
       box.hidden = !opts.length;
     };
@@ -207,7 +207,7 @@
       try {
         const r = await api("cc_request", payload);
         closeModal();
-        toast(`Count #${r.id} requested: ${plural(r.pallets, "pallet")} right now.`);
+        toast(`Count #${r.id} requested: ${plural(r.pallets, A.unit())} right now.`);
         A.showTab("counts"); await openDetail(r.id);
       } catch (e) { if (e.message !== "SESSION_EXPIRED") $("ccErr").textContent = e.message; }
       finally { busy(false); }
@@ -266,7 +266,7 @@
            <button class="btn primary" id="ccStart">Start counting</button>`
         : `<div class="notice">LWH has this request. ${c.due_date ? `It is due ${fmtDate(c.due_date)}.` : ""} You will see the results here once LWH has counted and reviewed it.</div>`;
     } else if (c.status === "in_progress") {
-      body = d.can_count ? countingView() : `<div class="notice">LWH is counting now: ${num(st.counted_pallets)} of ${plural(st.expected_pallets, "pallet")} counted,
+      body = d.can_count ? countingView() : `<div class="notice">LWH is counting now: ${num(st.counted_pallets)} of ${plural(st.expected_pallets, A.unit())} counted,
              ${num(st.bays_done)} of ${plural(st.bays_total, "bay")} finished. Results appear here after review.</div>`;
     } else if (c.status === "review") {
       body = isLwh() ? reviewView() : `<div class="notice amber">Counting is done. LWH is reviewing the results. You will see them here once the count is closed.</div>`;
@@ -322,7 +322,7 @@
   function countingView() {
     const st = CS.detail.stats;
     const pctDone = st.expected_pallets ? Math.round(st.counted_pallets / st.expected_pallets * 100) : 0;
-    const top = `<div class="notice">${num(st.counted_pallets)} of ${plural(st.expected_pallets, "pallet")} counted &middot;
+    const top = `<div class="notice">${num(st.counted_pallets)} of ${plural(st.expected_pallets, A.unit())} counted &middot;
         ${num(st.bays_done)} of ${plural(st.bays_total, "bay")} finished
         <div class="progress" style="margin-top:8px"><span style="width:${pctDone}%"></span></div></div>`;
     if (CS.bay) return top + bayView();
@@ -341,7 +341,7 @@
     const here = lines.filter((l) => (l.expected && (l.bay || "").toUpperCase() === bay) || (l.counted_bay || "").toUpperCase() === bay);
     const done = CS.detail.bays_done.includes(bay);
     const qm = qtyMode(CS.detail.count);
-    const cam = "BarcodeDetector" in window ? '<button class="btn cam-btn" id="ccCam" type="button">Camera</button>' : "";
+    const cam = A.canCam ? '<button class="btn primary cam-btn" id="ccCam" type="button">Scan with camera</button>' : "";
     const rows = here.map((l) => {
       const elsewhere = l.expected && l.counted_bay && l.counted_bay.toUpperCase() !== bay && (l.bay || "").toUpperCase() === bay;
       const counted = !qm || l.counted_qty === null || l.counted_qty === undefined || l.result === "missing" ? "" : ` &middot; qty ${num(l.counted_qty)}`;
@@ -363,7 +363,6 @@
         </div>
         <div class="other-bay scan-note"><input id="ccNote" type="text" maxlength="300" placeholder="Note (optional): damaged, label missing..." style="flex:1;width:auto;text-transform:none">
           ${qm ? `<label class="inline" style="font-weight:500"><input type="checkbox" id="ccKeep" ${CS.keepQty ? "checked" : ""}> Keep quantity for next pallet</label>` : ""}${cam}</div>
-        <div id="camBox" hidden><video id="camVideo" playsinline muted></video></div>
         <div id="ccFeedback" class="feedback" hidden></div>
       </div>
       <div class="table-wrap bay-table"><table><thead><tr><th>Tag</th><th>Item #</th><th>Status</th><th></th></tr></thead>
@@ -380,7 +379,7 @@
     const known = new Set(lines.filter((l) => l.expected).map((l) => (l.bay || "").toUpperCase()));
     (A.S.dash.bays || []).forEach((b) => known.add(b.bay.toUpperCase()));
     if (!known.has(v)) return false;
-    stopCam(); CS.bay = v; renderDetail(); toast(`Now counting bay ${v}.`);
+    CS.bay = v; renderDetail(); toast(`Now counting bay ${v}.`);
     return true;
   }
 
@@ -401,7 +400,7 @@
       f.className = "feedback " + (["extra", "unknown", "wrong_bay"].includes(r.result) ? "warn" : "ok");
       f.textContent = `${r.tag}${r.item_number ? " (" + r.item_number + ")" : ""}: ${r.message}`;
       if (qm) $("ccQty").value = keep;
-      $("ccTag").focus();
+      if (!document.body.classList.contains("scanning")) $("ccTag").focus();   // no keyboard over the camera
       if (navigator.vibrate) navigator.vibrate(["extra", "unknown", "wrong_bay"].includes(r.result) ? [80, 60, 80] : 40);
     } catch (e) {
       if (e.message === "SESSION_EXPIRED") return;
@@ -409,34 +408,34 @@
     } finally { const b = $("ccSave"); if (b) b.disabled = false; }
   }
 
-  /* camera scanning where the browser supports it (most Android phones) */
-  async function startCam() {
-    if (CS.cam) return stopCam();
-    try {
-      const det = new window.BarcodeDetector({ formats: ["code_128", "code_39", "qr_code", "ean_13", "upc_a", "data_matrix", "itf"] });
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-      const v = $("camVideo"); v.srcObject = stream; await v.play(); $("camBox").hidden = false;
-      CS.cam = { stream, on: true };
-      const loop = async () => {
-        if (!CS.cam || !CS.cam.on) return;
-        try {
-          const codes = await det.detect(v);
-          if (codes.length) {
-            $("ccTag").value = codes[0].rawValue; stopCam(); if (navigator.vibrate) navigator.vibrate(40);
-            if (switchBayFromScan(codes[0].rawValue)) return;
-            if (qtyMode(CS.detail.count)) $("ccQty").focus(); else saveScan();
-            return;
-          }
-        } catch { /* keep trying */ }
-        setTimeout(loop, 250);
-      };
-      loop();
-    } catch { toast("The camera is not available. Use a scanner or type the tag."); stopCam(); }
+  /* camera scanning: the shared scanner in app.js (Android built-in reader, ZXing on iPhone).
+     Stays open and saves each pallet as it is read; a bay label moves the count to that bay.
+     Quantity counts: stays open only when "Keep quantity" is on, otherwise it closes so the quantity can be typed. */
+  function startCam() {
+    const qm = qtyMode(CS.detail.count);
+    const keep = !qm || ($("ccKeep") && $("ccKeep").checked && $("ccQty").value.trim() !== "");
+    let chain = Promise.resolve();   // pallets read back to back are saved one at a time, in order
+    A.scan({
+      title: `Bay ${CS.bay}: scan pallets`, keep,
+      onCode: (code) => (chain = chain.then(() => one(code)).catch(() => {}))
+    });
+    async function one(code) {
+        if (!$("ccTag")) return;
+        $("ccTag").value = code;
+        if (switchBayFromScan(code)) { A.scanMsg(`Now counting bay ${CS.bay}`, "ok"); $("scanTitle").textContent = `Bay ${CS.bay}: scan pallets`; return; }
+        if (!keep) { $("ccQty").focus(); return; }
+        A.scanMsg(`Saving ${code}...`);
+        await saveScan();
+        const f = $("ccFeedback");
+        if (f && !f.hidden) {
+          const bad = /warn|err/.test(f.className);
+          A.scanMsg(f.textContent, bad ? "err" : "ok");
+          if (bad) A.beep(false);
+        }
+    }
   }
-  function stopCam() {
-    if (CS.cam) { CS.cam.on = false; CS.cam.stream.getTracks().forEach((t) => t.stop()); CS.cam = null; }
-    const b = document.getElementById("camBox"); if (b) b.hidden = true;
-  }
+  function stopCam() { if (A.stopScan) A.stopScan(false); }
+
 
   /* ----- review (LWH) and results ----- */
   function varianceRows(editable) {
@@ -526,7 +525,7 @@
     });
     on("ccStart", async () => {
       busy(true, "Getting the pallet list");
-      try { const r = await api("cc_start", { id }); toast(`${plural(r.pallets || 0, "pallet")} to count.`); await refresh(); }
+      try { const r = await api("cc_start", { id }); toast(`${plural(r.pallets || 0, A.unit())} to count.`); await refresh(); }
       catch (e) { fail(e); } finally { busy(false); }
     });
     // bay picker
@@ -537,7 +536,7 @@
     on("ccSubmit", async () => {
       const st = CS.detail.stats;
       const left = st.pending || 0;
-      const msg = left ? `<p><strong>${plural(left, "pallet")} not counted yet</strong> will be marked missing.</p>` : "<p>Every expected pallet has been counted.</p>";
+      const msg = left ? `<p><strong>${plural(left, A.unit())} not counted yet</strong> will be marked missing.</p>` : "<p>Every expected pallet has been counted.</p>";
       if (!(await confirmBox("Send this count for review?", msg + "<p>LWH reviews the variances before the results are final.</p>", "Send for review"))) return;
       busy(true); try { await api("cc_submit", { id }); toast("Sent for review."); await refresh(); } catch (e) { fail(e); } finally { busy(false); }
     });
@@ -568,7 +567,7 @@
     }));
     on("ccBayDone", async () => {
       const left = CS.detail.lines.filter((l) => l.expected && (l.bay || "").toUpperCase() === CS.bay && l.result === "pending").length;
-      if (left && !(await confirmBox(`Finish bay ${CS.bay}?`, `<p><strong>${plural(left, "pallet")} expected here were not scanned</strong> and will be marked missing. If you find them later, scanning them clears that.</p>`, "Finish bay"))) return;
+      if (left && !(await confirmBox(`Finish bay ${CS.bay}?`, `<p><strong>${plural(left, A.unit())} expected here were not scanned</strong> and will be marked missing. If you find them later, scanning them clears that.</p>`, "Finish bay"))) return;
       try { await api("cc_bay_done", { id, bay: CS.bay }); stopCam(); CS.bay = null; await refresh(); toast("Bay finished."); } catch (e) { fail(e); }
     });
     // review

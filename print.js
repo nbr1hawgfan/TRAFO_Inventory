@@ -74,7 +74,7 @@
               <div class="ps-label-sub">${esc(A.cfg.title)} &middot; ${esc(b.location_code)}</div></div>`).join("")}</section>`).join(""), "Bay Labels");
       } else if (layout === "list") {
         print(chunk(bays, 30).map((page, i, all) => `<section class="ps-page">${header("Bay barcodes", `${plural(bays.length, "bay")} · page ${i + 1} of ${all.length}`)}
-            <div class="ps-grid">${page.map((b) => `<div class="ps-cell"><strong>${esc(b.bay)}</strong>${bc(b.bay)}<small>${plural(b.pallets, "pallet")}</small></div>`).join("")}</div></section>`).join(""), "Bay Barcodes");
+            <div class="ps-grid">${page.map((b) => `<div class="ps-cell"><strong>${esc(b.bay)}</strong>${bc(b.bay)}<small>${plural(b.pallets, A.unit())}</small></div>`).join("")}</div></section>`).join(""), "Bay Barcodes");
       } else {
         busy(true, "Getting the pallets");
         try {
@@ -98,7 +98,7 @@
   function palletPage(title, bay, rows, blind, sub, check) {
     const pages = chunk(rows.length ? rows : [null], 9);   // 9 pallets fit a page with two barcodes each
     return pages.map((pg, i) => `<section class="ps-page">
-        ${header(title, (sub ? sub + " · " : "") + (pages.length > 1 ? `page ${i + 1} of ${pages.length}` : plural(rows.length, "pallet")))}
+        ${header(title, (sub ? sub + " · " : "") + (pages.length > 1 ? `page ${i + 1} of ${pages.length}` : plural(rows.length, A.unit())))}
         ${bay ? `<div class="ps-bayline"><span>Bay <strong>${esc(bay)}</strong></span>${bc(bay)}</div>` : ""}
         ${pg[0] ? `<table class="ps-table"><thead><tr><th>LWH ID</th>${showCust() ? "<th>Customer ID</th>" : ""}<th>Item</th>${check ? "<th>Found</th><th>Found in bay</th><th>Notes</th>" : blind ? "<th>Qty counted</th><th>Notes</th>" : '<th class="r">Qty</th>'}</tr></thead>
           <tbody>${palletRows(pg, blind, check)}</tbody></table>` : '<p class="ps-empty">No pallets in this bay.</p>'}
@@ -144,7 +144,7 @@
           <tr><th>Count</th><td>#${c.id} ${esc(c.title)}</td></tr>
           <tr><th>Due</th><td>${fmtDate(c.due_date) || "-"}</td></tr>
           <tr><th>Started</th><td>${esc(c.started_by || "")} ${fmtStamp(c.started_at)}</td></tr>
-          <tr><th>Pallets</th><td>${plural(lines.length, "pallet")} in ${plural(bays.length, "bay")}</td></tr>
+          <tr><th>Pallets</th><td>${plural(lines.length, A.unit())} in ${plural(bays.length, "bay")}</td></tr>
         </tbody></table>
         <p>${check ? "Check every pallet in each bay: tick Found for each one that is there, and write the bay if you find it somewhere else."
             : "Count every pallet in each bay. Write the quantity you see; expected quantities are not shown on purpose."}

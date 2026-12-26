@@ -1,5 +1,5 @@
 /* Caches the app shell only. Inventory and count data always come live from the server. */
-const CACHE = "trane-inv-v4.0.0";
+const CACHE = "trane-inv-v4.0.1";
 const SHELL = ["./", "index.html", "styles.css", "trane.css", "trane.js", "app.js", "counts.js", "print.js", "tags.js", "users.js", "history.js", "photos.js", "orders.js", "config.js", "manifest.json", "assets/js/JsBarcode.all.min.js", "assets/js/jszip.min.js", "assets/js/scanner.js", "assets/js/zxing/zxing-reader.js", "assets/js/zxing/zxing_reader.wasm", "tools/tools.js", "tools/distance.js", "tools/tools.css", "tools/cube.js",
                "assets/fonts/inter-latin-400-normal.woff2", "assets/fonts/inter-latin-600-normal.woff2",
                "assets/fonts/inter-latin-700-normal.woff2", "assets/fonts/oswald-latin-600-normal.woff2",

@@ -557,3 +557,6 @@ td.del-cell{white-space:normal;min-width:320px}
 .scan-msg.ok{color:var(--good)} .scan-msg.err{color:#B00020}
 body.scanning{overflow:hidden}
 .toolbar .cam-btn,.tx-search .cam-btn{align-self:stretch}
+
+/* Holds the saved sign-in name for password managers; never seen */
+.login-card input.pm-user{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}

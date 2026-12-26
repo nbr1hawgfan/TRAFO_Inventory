@@ -27,6 +27,9 @@ Trane's labels get scanned into the WMS at receiving (Comments field) and sync t
 search by their label, counting by their label and the large barcode on 4x6 tags appear automatically once the first ones exist.
 
 ## Version
+4.0.1 (2026-12-25): Transactions could look empty when the browser filled a saved sign-in name into the search box. Search
+boxes now refuse autofill, the PIN has its own sign-in form, and Transactions has a Clear search button.
+
 4.0.0: Trane Technologies redesign. `trane.css` (look) and `trane.js` (menu, overview drawings) load on top of the shared app;
 no database or server change. Colours are from Trane Technologies' public Brand Center. Their logo is not included: add the
 approved file at the `brandMark` note in `index.html`. Rollback: revert this one commit.

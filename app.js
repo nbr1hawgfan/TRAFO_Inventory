@@ -292,6 +292,7 @@
     sel.hidden = d.locations.length < 2;
     $("cardCounts").hidden = !S.features.cycle_counts;
     renderItems();
+    if (window.TraneLook) window.TraneLook.render(d);      // Trane overview drawings (trane.js)
   }
 
   /* ---------- type-ahead ---------- */

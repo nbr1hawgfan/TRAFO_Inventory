@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#C41230">
+<meta name="theme-color" content="#6400FF">
 <meta name="robots" content="noindex, nofollow">
 <title>Inventory</title>
 <link rel="manifest" href="manifest.json">
@@ -16,6 +16,7 @@
 
 <!-- Sign in -->
 <main id="login" class="login" hidden>
+  <div class="login-say"><b>Trane Technologies</b><p>Every pallet. Every bay. Right now.</p><span>Stored and shipped by Logistics Warehouse, Inc.</span></div>
   <div class="login-card">
     <div class="badge big">LWH</div>
     <h1 id="loginTitle">Inventory</h1>
@@ -29,44 +30,34 @@
 
 <!-- App -->
 <div id="app" hidden>
+  <aside class="rail" id="rail">
+    <!-- brandMark: replace the text with <img src="icons/trane-logo.svg" alt="Trane Technologies"> once Trane supplies its approved logo file -->
+    <div class="rail-brand" id="brandMark"><b>Trane<br>Technologies</b><span id="appTitle" hidden></span><span id="mastAcct" hidden></span></div>
+    <button id="menuClose" class="rail-close" type="button" style="display:none">Close</button>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <div class="rail-group"><p>See</p>
+        <button class="tab active" data-tab="dashboard" role="tab"><span>Overview</span></button>
+        <button class="tab" data-tab="inventory" role="tab"><span>Inventory</span></button>
+        <button class="tab" data-tab="items" role="tab"><span>Part numbers</span></button>
+        <button class="tab" data-tab="transactions" role="tab"><span>In and out</span></button>
+        <button class="tab" data-tab="orders" role="tab" id="ordersTab" hidden><span>Open orders</span></button>
+        <button class="tab" data-tab="history" role="tab" id="historyTab" hidden><span>History</span></button>
+      </div>
+      <div class="rail-group"><p>Verify</p>
+        <button class="tab" data-tab="counts" role="tab" id="countsTab" hidden><span>Cycle counts</span> <span id="countsBadge" class="tab-badge" hidden></span></button>
+        <button class="tab" data-tab="tags" role="tab" id="tagsTab" hidden><span>4x6 tags</span></button>
+      </div>
+      <div class="rail-group"><p>Work</p>
+        <button class="tab" data-tab="tools" role="tab" id="toolsTab" hidden><span>Warehouse tools</span></button>
+        <button class="tab" data-tab="users" role="tab" id="usersTab" hidden><span>Users</span></button>
+      </div>
+    </nav>
+    <div class="rail-foot"><strong id="userName"></strong><span id="roleTag" class="role-tag" hidden>LWH</span>
+      <button id="logoutBtn" class="link-btn">Sign out</button></div>
+  </aside>
   <header class="masthead">
-    <div class="mast-red">
-      <div class="badge">LWH</div>
-      <div class="mast-text">
-        <h1><span id="appTitle">Inventory</span><span id="mastAcct" class="mast-acct">Trane Technologies</span></h1>
-        <p id="asOf" class="as-of">Logistics Warehouse, Inc.</p>
-      </div>
-    </div>
-    <div class="mast-black">
-      <div class="wx" id="wx" aria-live="polite">
-        <span id="wxTime" class="wx-time"></span>
-        <span id="wxNow" class="wx-now"></span>
-        <span id="wxDay" class="wx-day"></span>
-      </div>
-      <div class="who">
-        <span id="userName"></span><span id="roleTag" class="role-tag" hidden>LWH</span>
-        <button id="logoutBtn" class="link-btn">Sign out</button>
-      </div>
-    </div>
-  </header>
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="dashboard" role="tab">Dashboard</button>
-    <button class="tab" data-tab="inventory" role="tab">Inventory</button>
-    <button class="tab" data-tab="items" role="tab">Items</button>
-    <button class="tab" data-tab="transactions" role="tab">Transactions</button>
-    <button class="tab" data-tab="orders" role="tab" id="ordersTab" hidden>Open Orders</button>
-    <button class="tab" data-tab="counts" role="tab" id="countsTab" hidden>Cycle Counts <span id="countsBadge" class="tab-badge" hidden></span></button>
-    <button class="tab" data-tab="history" role="tab" id="historyTab" hidden>History</button>
-    <button class="tab" data-tab="tags" role="tab" id="tagsTab" hidden>4x6 Tags</button>
-    <button class="tab" data-tab="tools" role="tab" id="toolsTab" hidden>Warehouse Tools</button>
-    <button class="tab" data-tab="users" role="tab" id="usersTab" hidden>Users</button>
-  </nav>
-
-  <div class="page">
-
-    <!-- ============ Dashboard ============ -->
-    <section class="panel" id="tab-dashboard">
-      <div class="hero-search">
+    <div class="tb-title"><h1 id="pageTitle">Overview</h1><p id="asOf" class="as-of">Logistics Warehouse, Inc.</p></div>
+    <div class="hero-search">
         <label for="dq" class="hero-label">Find anything</label>
         <div class="suggest-wrap">
           <input id="dq" type="search" autocomplete="off" placeholder="Control #, Return Auth, serial, VIN, item, bay, dealer code...">
@@ -75,17 +66,61 @@
         <button id="dqBtn" class="btn primary">Search</button>
         <button id="dqCam" class="btn cam-btn" type="button" data-cam hidden>Scan</button>
       </div>
-      <p class="tips" id="dashTips">Paste a list of IDs to look them all up at once. Try <code>serial:X428</code>, <code>vin:3N1AB7</code>, <code>dealer:5931</code>, <code>cat:engines</code> or <code>bay:E0*</code>.</p>
+    <button id="menuBtn" class="menu-btn" type="button" aria-expanded="false" aria-controls="rail">Menu</button>
+    <div class="wx" id="wx"><span id="wxTime"></span><span id="wxNow"></span><span id="wxDay"></span></div>
+  </header>
 
-      <section class="totals" id="totals">
-        <div><span class="num" id="tPallets">-</span><span class="lbl"><span data-term="Units">Pallets</span> on hand</span></div>
-        <div id="tQtyBox"><span class="num" id="tQty">-</span><span class="lbl">Total quantity</span></div>
-        <div id="tTodayBox" hidden><span class="num" id="tToday">-</span><span class="lbl" id="tTodayLbl">In / out, latest day</span></div>
-        <div><span class="num" id="tItems">-</span><span class="lbl">Item numbers</span></div>
-        <div><span class="num" id="tBays">-</span><span class="lbl">Bays in use</span></div>
+  <div class="page">
+
+    <!-- ============ Dashboard ============ -->
+    <section class="panel" id="tab-dashboard">
+      <p class="tips" id="dashTips" hidden></p>
+      <section class="lead">
+        <div class="lead-stock">
+          <p id="leadWhere">On hand</p>
+          <div>
+            <div class="lead-big"><span class="num" id="tPallets">-</span><span class="lbl"><span data-term="units">pallets</span></span></div>
+            <div class="totals" id="totals">
+              <div><span class="num" id="tItems">-</span><span class="lbl">part numbers</span></div>
+              <div><span class="num" id="tBays">-</span><span class="lbl">bays in use</span></div>
+              <div id="tQtyBox"><span class="num" id="tQty">-</span><span class="lbl">pieces</span></div>
+              <div id="tTodayBox" hidden><span class="num" id="tToday">-</span><span class="lbl" id="tTodayLbl">In / out, latest day</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="lead-acc" id="leadAcc" hidden>
+          <h2>Count accuracy</h2>
+          <div id="accBody" style="display:contents"></div>
+          <button type="button" id="accGo">See cycle counts</button>
+        </div>
       </section>
 
       <div class="cards">
+        <article class="card" id="cardFlow">
+          <h2>In and out, last 14 days</h2>
+          <p class="sub-h">Pallets received above the line, shipped below it.</p>
+          <div id="dashActivity"></div>
+        </article>
+        <article class="card" id="cardAging">
+          <h2>How long it has been here</h2>
+          <p class="sub-h">Pallets by days since received. Select a row to list them.</p>
+          <div id="dashAging"></div>
+        </article>
+        <article class="card wide" id="cardBays">
+          <div class="bay-head"><div><h2>Your space, bay by bay</h2><p class="sub-h" id="bayCount"></p></div>
+            <div class="bay-key"><b>Pallets</b><span><i class="l1"></i>1 to 5</span><span><i class="l2"></i>6 to 10</span><span><i class="l3"></i>11 to 20</span><span><i class="l4"></i>Over 20</span></div></div>
+          <div id="dashBays"></div>
+          <p class="bay-tip" id="bayTip" aria-live="polite"></p>
+        </article>
+        <article class="card wide c-top">
+          <div class="card-head">
+            <h2>Largest part numbers by <span data-term="units">pallets</span></h2>
+            <button class="btn small" data-goto="items">All part numbers</button>
+          </div>
+          <div class="table-wrap short"><table id="dashTop"><thead><tr>
+            <th>Item #</th><th>Description</th><th class="r" data-term="Units">Pallets</th><th class="r">Qty</th><th class="r">Bays</th><th class="r">Oldest (days)</th>
+          </tr></thead><tbody></tbody></table></div>
+        </article>
         <article class="card" id="cardCounts" hidden>
           <h2>Cycle counts</h2>
           <div id="dashCounts"></div>
@@ -93,23 +128,6 @@
         <article class="card" id="cardCats" hidden>
           <h2>By category</h2>
           <div id="dashCats" class="hbars"></div>
-        </article>
-        <article class="card" id="cardAging">
-          <h2>Inventory age</h2>
-          <div id="dashAging" class="hbars"></div>
-        </article>
-        <article class="card">
-          <h2>Last 14 days</h2>
-          <div id="dashActivity"></div>
-        </article>
-        <article class="card wide">
-          <div class="card-head">
-            <h2>Top items by <span data-term="units">pallets</span></h2>
-            <button class="btn small" data-goto="items">All items</button>
-          </div>
-          <div class="table-wrap short"><table id="dashTop"><thead><tr>
-            <th>Item #</th><th>Description</th><th class="r" data-term="Units">Pallets</th><th class="r">Qty</th><th class="r">Bays</th><th class="r">Oldest (days)</th>
-          </tr></thead><tbody></tbody></table></div>
         </article>
         <article class="card wide" id="cardItemColors" hidden>
           <div class="card-head">
@@ -819,7 +837,7 @@
     </section>
 
   </div>
-  <footer class="foot">Logistics Warehouse, Inc. &middot; Fort Smith, AR &middot; Questions about your inventory? Contact your LWH representative.</footer>
+  <footer class="foot">Stored and shipped by Logistics Warehouse, Inc., Fort Smith, AR. Questions about your inventory? Contact your LWH representative.</footer>
 </div>
 
 <!-- Dialog (count requests, schedules, confirmations) -->
@@ -847,6 +865,7 @@
 <script src="assets/js/zxing/zxing-reader.js"></script>
 <script src="assets/js/scanner.js"></script>
 <link rel="stylesheet" href="tools/tools.css">
+<link rel="stylesheet" href="trane.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="app.js"></script>
@@ -857,6 +876,7 @@
 <script src="print.js"></script>
 <script src="tags.js"></script>
 <script src="users.js"></script>
+<script src="trane.js"></script>
 <script src="history.js"></script>
 <script src="photos.js"></script>
 <script src="orders.js"></script>
